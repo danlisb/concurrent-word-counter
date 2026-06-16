@@ -43,6 +43,22 @@ func TestConcurrentMatchesSequential(t *testing.T) {
 	}
 }
 
+// TestSplitChunkCount garante que a divisão nunca devolve mais do que N pedaços
+// (proteção contra off-by-one / "N+1" na geração dos pedaços), inclusive quando
+// N é maior que o tamanho do conteúdo.
+func TestSplitChunkCount(t *testing.T) {
+	data := []byte("alpha beta gamma delta epsilon zeta eta theta iota kappa")
+	for _, n := range []int{1, 2, 3, 4, 5, 8, 10, 50, 1000} {
+		chunks := splitOnWhitespace(data, n)
+		if len(chunks) > n {
+			t.Fatalf("n=%d: gerou %d pedaços (esperado no máximo %d)", n, len(chunks), n)
+		}
+		if len(chunks) == 0 {
+			t.Fatalf("n=%d: nenhum pedaço gerado", n)
+		}
+	}
+}
+
 // TestEmptyInput garante que entrada vazia não quebra nenhuma das versões.
 func TestEmptyInput(t *testing.T) {
 	seq := SequentialCount(nil)
