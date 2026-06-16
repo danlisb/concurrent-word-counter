@@ -211,6 +211,20 @@ Christmas Carol, ~163 KB, 23.444 palavras contabilizadas, 4.307 distintas):
 Máquina de teste: Intel Core i7-4770HQ (4 núcleos físicos / 8 lógicos), macOS
 12.7.6, Go 1.26.2.
 
+Variando o número de workers (execução representativa na mesma máquina):
+
+| Workers | Tempo concorrente | Speedup |
+|---------|-------------------|---------|
+| 1       | ~5,6 ms           | ~1,1x   |
+| 4       | ~3,9 ms           | ~1,9x   |
+| 8       | ~3,2 ms           | ~2,1x   |
+
+A progressão confirma a análise: com **1 worker** o desempenho é praticamente o
+do sequencial (o pequeno overhead extra vem da divisão e da combinação dos
+parciais); o salto de **1 → 4** reflete o uso dos 4 núcleos físicos; e de
+**4 → 8** o ganho adicional é menor, porque os 4 núcleos "lógicos" extras vêm de
+Hyperthreading, não de núcleos físicos.
+
 O ganho é real, mas **sub-linear** em relação ao número de núcleos. Os motivos:
 
 - **A combinação (reduce) é sequencial.** Somar os mapas parciais é feito por uma
